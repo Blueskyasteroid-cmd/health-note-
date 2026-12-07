@@ -1,61 +1,154 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#100d11">
+<meta name="theme-color" content="#030203">
 <title>健康管理ノート</title>
 <style>
 :root{
   color-scheme:dark;
-  --red:#a52b46;
+  --red:#b0304f;
+  --red-deep:#6d1226;
   --gold:#c7a77e;
-  --bg:#100d11;
-  --panel:#21171e;
+  --gold-dim:#8a6d4b;
+  --bg:#030203;
+  --bg2:#060405;
+  --panel:#0d080b;
+  --panel2:#120a0f;
+  --line:#5d4030;
+  --text:#f4e6da;
+  --muted:#bfa6ad;
+  /* 青海波（重なる半円の波紋） */
+  --seigaiha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30' viewBox='0 0 60 30'%3E%3Cg fill='none' stroke='%23c7a77e' stroke-opacity='0.16'%3E%3Ccircle cx='0' cy='30' r='15'/%3E%3Ccircle cx='0' cy='30' r='10'/%3E%3Ccircle cx='0' cy='30' r='5'/%3E%3Ccircle cx='30' cy='30' r='15'/%3E%3Ccircle cx='30' cy='30' r='10'/%3E%3Ccircle cx='30' cy='30' r='5'/%3E%3Ccircle cx='60' cy='30' r='15'/%3E%3Ccircle cx='60' cy='30' r='10'/%3E%3Ccircle cx='60' cy='30' r='5'/%3E%3Ccircle cx='15' cy='15' r='15'/%3E%3Ccircle cx='15' cy='15' r='10'/%3E%3Ccircle cx='15' cy='15' r='5'/%3E%3Ccircle cx='45' cy='15' r='15'/%3E%3Ccircle cx='45' cy='15' r='10'/%3E%3Ccircle cx='45' cy='15' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  /* 麻の葉（六角形の幾何学紋様） */
+  --asanoha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cg fill='none' stroke='%23c7a77e' stroke-opacity='0.10'%3E%3Cpath d='M28 0L56 16.2v32.3L28 64.7L0 48.5V16.2Z'/%3E%3Cpath d='M28 32.3L56 48.5v32.3L28 97L0 80.8V48.5Z'/%3E%3Cpath d='M28 0v64.7M0 16.2l56 64.6M56 16.2L0 80.8M28 32.3v64.7M0 48.5h56'/%3E%3C/g%3E%3C/svg%3E");
+  /* 市松 */
+  --ichimatsu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='12' height='12' fill='%23c7a77e' fill-opacity='0.05'/%3E%3Crect x='12' y='12' width='12' height='12' fill='%23c7a77e' fill-opacity='0.05'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0;
   background:var(--bg);
-  color:#f4e6da;
-  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  color:var(--text);
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Shippori Mincho",serif;
   padding-bottom:40px;
 }
+/* 画面全体に麻の葉を薄く敷く */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background-image:var(--asanoha);
+  background-size:56px 97px;
+  opacity:.55;
+  pointer-events:none;
+  z-index:0;
+}
+header,nav,main,footer{position:relative;z-index:1}
 header{
   text-align:center;
-  padding:55px 15px 35px;
-  background:radial-gradient(circle at 50% 40%,#762036 0%,#35131f 27%,#100d11 65%);
-  border-bottom:1px solid var(--gold);
+  padding:58px 15px 38px;
+  background:
+    var(--seigaiha),
+    radial-gradient(circle at 50% 38%,#4d0e20 0%,#22060f 30%,#030203 68%);
+  background-size:60px 30px,cover;
+  border-bottom:2px solid var(--gold-dim);
+  box-shadow:0 1px 0 #030203,0 2px 0 rgba(199,167,126,.35);
+}
+header .mon{
+  width:58px;height:58px;
+  margin:0 auto 16px;
+  border:1px solid var(--gold);
+  transform:rotate(45deg);
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(3,2,3,.72);
+  box-shadow:inset 0 0 0 3px #030203,inset 0 0 0 4px rgba(199,167,126,.45);
+}
+header .mon span{
+  transform:rotate(-45deg);
+  color:var(--red);
+  font-size:26px;
+  line-height:1;
 }
 header h1{
-  font-size:30px;
-  letter-spacing:5px;
-  font-weight:normal;
+  font-size:31px;
+  letter-spacing:7px;
+  font-weight:700;
+  margin:6px 0;
+  text-shadow:0 2px 14px rgba(0,0,0,.9);
 }
 header p{
   color:var(--gold);
-  letter-spacing:3px;
+  letter-spacing:4px;
   font-size:12px;
+  margin:4px 0;
 }
+nav{
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:10px 12px;
+  background-color:rgba(3,2,3,.94);
+  background-image:var(--ichimatsu);
+  border-bottom:1px solid var(--gold-dim);
+  backdrop-filter:blur(3px);
+}
+nav a{
+  color:var(--gold);
+  border:1px solid #65404a;
+  background:rgba(13,8,11,.85);
+  padding:8px 10px;
+  text-decoration:none;
+  font-size:13px;
+  letter-spacing:1px;
+}
+nav a:hover{border-color:var(--gold);color:#ffe9c9}
 main{
-  max-width:700px;
+  max-width:720px;
   margin:auto;
   padding:15px;
 }
 section{
-  background:var(--panel);
-  border:1px solid #65404a;
-  padding:18px;
-  margin:18px 0;
+  background-color:var(--panel);
+  background-image:var(--seigaiha);
+  background-size:60px 30px;
+  background-blend-mode:normal;
+  border:1px solid var(--gold-dim);
+  box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px rgba(199,167,126,.28),0 4px 18px rgba(0,0,0,.65);
+  padding:20px 18px;
+  margin:20px 0;
 }
+section > *{position:relative}
 h2{
   color:var(--gold);
-  font-weight:normal;
+  font-weight:700;
   font-size:20px;
+  letter-spacing:3px;
   border-bottom:1px solid #65404a;
   padding-bottom:10px;
+  margin-top:2px;
 }
+h2::before{
+  content:"◆";
+  color:var(--red);
+  font-size:13px;
+  margin-right:9px;
+  vertical-align:2px;
+}
+h3{
+  color:var(--gold);
+  font-weight:600;
+  font-size:16px;
+  letter-spacing:2px;
+  margin:22px 0 4px;
+}
+h3::before{content:"◇ ";color:var(--red);font-size:12px}
 label{
   display:block;
   font-size:14px;
@@ -71,16 +164,19 @@ input,textarea,select,button{
   margin:5px 0;
 }
 input,textarea,select{
-  background:#120e14;
-  color:#f4e6da;
+  background:#050304;
+  color:var(--text);
 }
 button{
-  background:#801e35;
+  background:linear-gradient(180deg,#7d1831,#4a0c1c);
+  border:1px solid var(--gold-dim);
   color:white;
   cursor:pointer;
+  letter-spacing:2px;
 }
+button:hover{border-color:var(--gold)}
 button.secondary{
-  background:#392638;
+  background:#1d1219;
 }
 .grid{
   display:grid;
@@ -91,7 +187,7 @@ button.secondary{
   padding:15px 8px;
   border:1px solid #65404a;
   text-align:center;
-  background:#1c141b;
+  background:rgba(5,3,4,.88);
 }
 .stat strong{
   display:block;
@@ -100,7 +196,7 @@ button.secondary{
   margin-top:8px;
 }
 small,.muted{
-  color:#c0a8b0;
+  color:var(--muted);
   font-size:12px;
   line-height:1.8;
 }
@@ -109,28 +205,39 @@ progress{
   accent-color:var(--red);
 }
 .record{
-  border-bottom:1px solid #65404a;
+  border-bottom:1px solid #4a3038;
   padding:12px 0;
   overflow-wrap:anywhere;
   white-space:pre-wrap;
 }
-nav{
-  display:flex;
-  gap:6px;
-  flex-wrap:wrap;
-  justify-content:center;
-  padding:12px;
-}
-nav a{
-  color:var(--gold);
-  border:1px solid #65404a;
-  padding:8px;
-  text-decoration:none;
-  font-size:13px;
-}
 canvas{
   width:100%;
   height:210px;
+  background:rgba(3,2,3,.66);
+  border:1px solid rgba(199,167,126,.25);
+}
+.chart-note{
+  white-space:pre-line;
+  color:var(--text);
+  font-size:14px;
+  line-height:1.9;
+  margin:8px 0 2px;
+}
+.chart-tabs{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin:10px 0 4px;
+}
+.chart-tabs button{
+  width:auto;
+  padding:8px 12px;
+  font-size:13px;
+  background:#1d1219;
+}
+.chart-tabs button.active{
+  background:linear-gradient(180deg,#7d1831,#4a0c1c);
+  border-color:var(--gold);
 }
 #notice{
   position:fixed;
@@ -138,7 +245,7 @@ canvas{
   left:10px;
   right:10px;
   z-index:10;
-  background:#392638;
+  background:#170a10;
   border:1px solid var(--gold);
   padding:18px;
   white-space:pre-wrap;
@@ -148,13 +255,25 @@ footer{
   text-align:center;
   color:var(--gold);
   font-size:12px;
-  padding:20px;
+  letter-spacing:3px;
+  padding:24px 20px;
+  background-image:var(--ichimatsu);
+  border-top:1px solid var(--gold-dim);
+}
+.v-text{
+  writing-mode:vertical-rl;
+  color:rgba(199,167,126,.5);
+  letter-spacing:6px;
+  font-size:12px;
+  float:right;
+  margin-left:8px;
 }
 </style>
 </head>
 <body>
 
 <header>
+  <div class="mon"><span>血</span></div>
   <p>HEALTH MANAGEMENT NOTE</p>
   <h1>健康管理ノート</h1>
   <p>― 日々の身体を大切に ―</p>
@@ -166,13 +285,14 @@ footer{
 <a href="#exercise">運動</a>
 <a href="#meal">食事</a>
 <a href="#condition">体調</a>
-<a href="#analysis">分析</a>
+<a href="#analysis">グラフ</a>
 <a href="#history">履歴</a>
 </nav>
 
 <main>
 
 <section>
+<span class="v-text">血ノ記録</span>
 <h2>本日の健康状態</h2>
 <div id="today"></div>
 <div class="grid">
@@ -214,6 +334,7 @@ footer{
 </section>
 
 <section id="water">
+<span class="v-text">水ノ恵ミ</span>
 <h2>水分補給</h2>
 <label>一日の目標量（ml・任意）</label>
 <input id="goal" type="number" min="0" value="0">
@@ -327,14 +448,47 @@ footer{
 </section>
 
 <section id="analysis">
-<h2>健康データ分析</h2>
+<span class="v-text">推移ノ図</span>
+<h2>健康データ分析 ― グラフ</h2>
+<label>表示期間</label>
 <select id="period" onchange="render()">
 <option value="7">過去7日間</option>
-<option value="30">過去30日間</option>
+<option value="30" selected>過去30日間</option>
+<option value="90">過去90日間</option>
+<option value="0">全期間</option>
 </select>
-<canvas id="chart"></canvas>
-<p id="summary"></p>
-<small>グラフは血圧の推移を示します。食事や体調との因果関係や病気の診断を行うものではありません。</small>
+<p class="muted">すべてのグラフは日ごとに集計しています（血圧・脈拍・体重・体温・体調はその日の平均、複数回測った日は平均値）。記録がない日は線が途切れます。</p>
+
+<h3>血圧・脈拍</h3>
+<canvas id="bpChart"></canvas>
+<p class="chart-note" id="bpSummary"></p>
+
+<h3>水分摂取量（ml／日）</h3>
+<canvas id="waterChart"></canvas>
+<p class="chart-note" id="waterSummary"></p>
+
+<h3>体重（kg）</h3>
+<canvas id="weightChart"></canvas>
+<p class="chart-note" id="weightSummary"></p>
+
+<h3>体温（℃）</h3>
+<canvas id="tempChart"></canvas>
+<p class="chart-note" id="tempSummary"></p>
+
+<h3>睡眠時間（時間／日）</h3>
+<canvas id="sleepChart"></canvas>
+<p class="chart-note" id="sleepSummary"></p>
+
+<h3>カロリー（kcal／日）</h3>
+<canvas id="calChart"></canvas>
+<p class="chart-note" id="calSummary"></p>
+
+<h3>体調スコア（5＝とても良い 〜 1＝悪い）</h3>
+<canvas id="moodChart"></canvas>
+<p class="chart-note" id="moodSummary"></p>
+
+<p class="chart-note" id="summary"></p>
+<small>グラフは記録の推移を示すものです。食事や体調との因果関係や病気の診断を行うものではありません。</small>
 </section>
 
 <section id="history">
@@ -354,7 +508,7 @@ footer{
 <label>バックアップの復元</label>
 <input type="file" accept=".json" onchange="restore(this)">
 <button class="secondary" onclick="clearData()">全記録を削除</button>
-<p class="muted">記録は端末のブラウザ内に保存されます。閲覧データを削除すると記録も失われることがあります。定期的にバックアップしてください。</p>
+<p class="muted">記録は端末のブラウザ内に保存されます（保存形式はこれまでと同じなので、既存の記録はそのまま引き継がれます）。閲覧データを削除すると記録も失われることがあります。定期的にバックアップしてください。</p>
 </section>
 
 </main>
@@ -565,6 +719,188 @@ return Object.keys(names)
 .map(k=>names[k]+'：'+r[k]).join('\n');
 }
 
+/* ---------- グラフ用ユーティリティ ---------- */
+
+/* 表示期間の日付リスト（古い順）。period=0 は全期間（最古の記録〜今日、最大366日） */
+function periodDays(){
+const p=Number(val('period'));
+const today=new Date();today.setHours(0,0,0,0);
+let start;
+if(p===0){
+if(!records.length){start=new Date(today);start.setDate(start.getDate()-6);}
+else{
+start=new Date(Math.min(...records.map(r=>new Date(r.time).getTime())));
+start.setHours(0,0,0,0);
+const maxStart=new Date(today);maxStart.setDate(maxStart.getDate()-365);
+if(start<maxStart)start=maxStart;
+}
+}else{
+start=new Date(today);start.setDate(start.getDate()-p+1);
+}
+const days=[];
+for(let d=new Date(start);d<=today;d.setDate(d.getDate()+1)){
+days.push(day(d.getTime()));
+}
+return days;
+}
+
+/* 日ごとの集計。mode: 'avg' | 'sum' | 'last' 。値が無い日は null */
+function dailySeries(days,type,key,mode){
+const byDay={};
+records.filter(r=>r.type===type).forEach(r=>{
+const v=Number(r[key]);
+if(!Number.isFinite(v))return;
+const k=day(r.time);
+(byDay[k]=byDay[k]||[]).push(v);
+});
+return days.map(k=>{
+const arr=byDay[k];
+if(!arr||!arr.length)return null;
+if(mode==='sum')return arr.reduce((a,b)=>a+b,0);
+if(mode==='last')return arr[arr.length-1];
+return arr.reduce((a,b)=>a+b,0)/arr.length;
+});
+}
+
+const moodScore={'とても良い':5,'良い':4,'普通':3,'少し悪い':2,'悪い':1};
+function dailyMood(days){
+const byDay={};
+records.filter(r=>r.type==='体調').forEach(r=>{
+const v=moodScore[r.mood];
+if(!v)return;
+const k=day(r.time);
+(byDay[k]=byDay[k]||[]).push(v);
+});
+return days.map(k=>{
+const arr=byDay[k];
+return arr&&arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;
+});
+}
+
+function setupCanvas(c){
+const scale=window.devicePixelRatio>1?2:1;
+c.width=Math.max(280,c.clientWidth)*scale;
+c.height=210*scale;
+const ctx=c.getContext('2d');
+ctx.scale(scale,scale);
+return {ctx,w:c.width/scale,h:210};
+}
+
+function fmtDate(k){
+const p=k.split('-');
+return Number(p[1])+'/'+Number(p[2]);
+}
+
+function drawAxes(ctx,w,h,days,min,max,decimals){
+const L=46,R=12,T=28,B=26;
+ctx.font='11px serif';
+for(let i=0;i<=4;i++){
+const n=min+(max-min)*i/4;
+const y=T+(h-T-B)*(1-i/4);
+ctx.strokeStyle='rgba(199,167,126,.22)';
+ctx.lineWidth=1;
+ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();
+ctx.fillStyle='#c7a77e';
+ctx.fillText(n.toFixed(decimals),6,y+4);
+}
+/* 日付ラベル：最初・中間・最後 */
+const xi=i=>days.length<=1?(L+(w-L-R)/2):L+(w-L-R)*i/(days.length-1);
+ctx.fillStyle='#bfa6ad';
+[0,Math.floor((days.length-1)/2),days.length-1].forEach(i=>{
+if(days[i])ctx.fillText(fmtDate(days[i]),Math.min(xi(i)-12,w-40),h-8);
+});
+return {L,R,T,B,xi,yi:v=>T+(h-T-B)*(1-(v-min)/(max-min))};
+}
+
+function drawLegend(ctx,series){
+let x=46;
+ctx.font='12px serif';
+series.forEach(s=>{
+ctx.fillStyle=s.color;
+ctx.fillRect(x,8,16,4);
+ctx.fillText(s.label,x+20,13);
+x+=20+ctx.measureText(s.label).width+18;
+});
+}
+
+/* 折れ線グラフ。series: [{label,color,data:[number|null]}] */
+function lineChart(id,days,series,opts){
+opts=opts||{};
+const c=$(id);
+if(!c)return;
+const {ctx,w,h}=setupCanvas(c);
+const all=series.flatMap(s=>s.data).filter(v=>v!==null&&Number.isFinite(v));
+if(!all.length){
+ctx.font='14px serif';ctx.fillStyle='#c7a77e';
+ctx.fillText(opts.empty||'記録がありません',20,50);
+return;
+}
+let min=opts.min!==undefined?opts.min:Math.min(...all);
+let max=opts.max!==undefined?opts.max:Math.max(...all);
+if(opts.pad!==false&&opts.min===undefined){const pad=(max-min)*0.18||1;min-=pad;max+=pad;}
+if(max<=min)max=min+1;
+const ax=drawAxes(ctx,w,h,days,min,max,opts.decimals||0);
+drawLegend(ctx,series);
+series.forEach(s=>{
+ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+ctx.beginPath();
+let started=false;
+s.data.forEach((v,i)=>{
+if(v===null||!Number.isFinite(v)){started=false;return;}
+if(!started){ctx.moveTo(ax.xi(i),ax.yi(v));started=true;}
+else ctx.lineTo(ax.xi(i),ax.yi(v));
+});
+ctx.stroke();
+s.data.forEach((v,i)=>{
+if(v===null||!Number.isFinite(v))return;
+ctx.beginPath();ctx.arc(ax.xi(i),ax.yi(v),3.2,0,Math.PI*2);ctx.fill();
+});
+});
+}
+
+/* 棒グラフ。goalLine がある場合は目標ラインを引く */
+function barChart(id,days,data,opts){
+opts=opts||{};
+const c=$(id);
+if(!c)return;
+const {ctx,w,h}=setupCanvas(c);
+const all=data.filter(v=>v!==null&&Number.isFinite(v));
+if(!all.length){
+ctx.font='14px serif';ctx.fillStyle='#c7a77e';
+ctx.fillText(opts.empty||'記録がありません',20,50);
+return;
+}
+let max=Math.max(...all,opts.goalLine||0);
+max=max*1.15||1;
+const ax=drawAxes(ctx,w,h,days,0,max,opts.decimals||0);
+drawLegend(ctx,[{label:opts.label||'',color:opts.color||'#c7a77e'}]);
+const bw=Math.max(2,(w-ax.L-ax.R)/days.length*0.62);
+ctx.fillStyle=opts.color||'#c7a77e';
+data.forEach((v,i)=>{
+if(v===null||!Number.isFinite(v))return;
+const x=ax.xi(i)-bw/2,y=ax.yi(v);
+ctx.fillRect(x,y,bw,ax.yi(0)-y);
+});
+if(opts.goalLine){
+ctx.strokeStyle='#e35d76';ctx.lineWidth=1.6;
+ctx.setLineDash([6,4]);
+ctx.beginPath();ctx.moveTo(ax.L,ax.yi(opts.goalLine));ctx.lineTo(w-ax.R,ax.yi(opts.goalLine));ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle='#e35d76';ctx.font='11px serif';
+ctx.fillText('目標 '+opts.goalLine,ax.L+4,ax.yi(opts.goalLine)-5);
+}
+}
+
+function statLine(data,unit,decimals){
+const all=data.filter(v=>v!==null&&Number.isFinite(v));
+if(!all.length)return 'この期間の記録はありません。';
+const f=v=>decimals?v.toFixed(decimals):String(Math.round(v));
+const avg=all.reduce((a,b)=>a+b,0)/all.length;
+return '平均：'+f(avg)+' '+unit+'　最高：'+f(Math.max(...all))+' '+unit+'　最低：'+f(Math.min(...all))+' '+unit+'　記録日数：'+all.length+'日';
+}
+
+/* ---------- 描画 ---------- */
+
 function render(){
 const today=records.filter(r=>day(r.time)===day(Date.now()));
 $('today').textContent=new Date().toLocaleDateString('ja-JP',{
@@ -610,71 +946,59 @@ list.append(div);
 });
 if(!filtered.length)list.textContent='記録はありません。';
 
-const cutoff=new Date();
-cutoff.setDate(cutoff.getDate()-Number(val('period'))+1);
-cutoff.setHours(0,0,0,0);
-const recent=records.filter(r=>new Date(r.time)>=cutoff);
-const blood=recent.filter(r=>r.type==='血圧')
-.sort((a,b)=>new Date(a.time)-new Date(b.time));
-const avg=k=>blood.length?
-Math.round(blood.reduce((a,r)=>a+Number(r[k]),0)/blood.length):'--';
+/* グラフ一式 */
+const days=periodDays();
+const sysD=dailySeries(days,'血圧','sys','avg');
+const diaD=dailySeries(days,'血圧','dia','avg');
+const pulseD=dailySeries(days,'血圧','pulse','avg');
+lineChart('bpChart',days,[
+{label:'最高血圧',color:'#e35d76',data:sysD},
+{label:'最低血圧',color:'#c7a77e',data:diaD},
+{label:'脈拍',color:'#7fb2c9',data:pulseD}
+],{empty:'血圧記録がありません'});
+const bpDays=sysD.filter(v=>v!==null).length;
+$('bpSummary').textContent=bpDays
+?('平均血圧：'+statLine(sysD,'',0).split('　')[0].replace('平均：','')+' / '+
+  statLine(diaD,'',0).split('　')[0].replace('平均：','')+' mmHg　測定日数：'+bpDays+'日'+
+  (pulseD.some(v=>v!==null)?'\n平均脈拍：'+statLine(pulseD,'bpm',0).split('　')[0].replace('平均：',''):''))
+:'この期間の血圧記録はありません。';
 
+const waterD=dailySeries(days,'水分','ml','sum');
+barChart('waterChart',days,waterD,{label:'水分摂取量',color:'#7fb2c9',goalLine:goal||0,empty:'水分記録がありません'});
+$('waterSummary').textContent=statLine(waterD,'ml',0).replace('最高：','1日最高：').replace('最低：','1日最低：');
+
+const weightD=dailySeries(days,'体調','weight','last');
+lineChart('weightChart',days,[{label:'体重',color:'#c7a77e',data:weightD}],{decimals:1,empty:'体重記録がありません（体調記録で入力できます）'});
+$('weightSummary').textContent=statLine(weightD,'kg',1);
+
+const tempD=dailySeries(days,'体調','temp','avg');
+lineChart('tempChart',days,[{label:'体温',color:'#e35d76',data:tempD}],{decimals:1,empty:'体温記録がありません（体調記録で入力できます）'});
+$('tempSummary').textContent=statLine(tempD,'℃',1);
+
+const sleepD=dailySeries(days,'睡眠','hours','sum');
+barChart('sleepChart',days,sleepD,{label:'睡眠時間',color:'#9a86c8',decimals:1,empty:'睡眠記録がありません'});
+$('sleepSummary').textContent=statLine(sleepD,'時間',1);
+
+const calD=dailySeries(days,'食事','cal','sum');
+barChart('calChart',days,calD,{label:'カロリー',color:'#d08a4e',empty:'カロリー記録がありません（食事記録で入力できます）'});
+const saltD=dailySeries(days,'食事','salt','sum');
+const proteinD=dailySeries(days,'食事','protein','sum');
+$('calSummary').textContent=statLine(calD,'kcal',0)
++(saltD.some(v=>v!==null)?'\n平均食塩相当量：'+statLine(saltD,'g',1).split('　')[0].replace('平均：','')+'／日':'')
++(proteinD.some(v=>v!==null)?'\n平均たんぱく質：'+statLine(proteinD,'g',1).split('　')[0].replace('平均：','')+'／日':'');
+
+const moodD=dailyMood(days);
+lineChart('moodChart',days,[{label:'体調スコア',color:'#8fc97f',data:moodD}],{min:1,max:5,pad:false,decimals:0,empty:'体調記録がありません'});
+$('moodSummary').textContent=statLine(moodD,'',1);
+
+const cutoffDays=days[0];
+const recent=records.filter(r=>day(r.time)>=cutoffDays);
+const bloodCount=recent.filter(r=>r.type==='血圧').length;
 $('summary').textContent=
-'平均血圧：'+avg('sys')+' / '+avg('dia')+' mmHg\n'+
-'血圧測定回数：'+blood.length+'回\n'+
-'食事記録：'+recent.filter(r=>r.type==='食事').length+'件\n'+
-'体調記録：'+recent.filter(r=>r.type==='体調').length+'件';
-$('summary').style.whiteSpace='pre-line';
-draw(blood);
-}
-
-function draw(data){
-const c=$('chart');
-c.width=Math.max(280,c.clientWidth)*2;
-c.height=420;
-const ctx=c.getContext('2d');
-const w=c.width,h=c.height;
-ctx.font='22px serif';
-ctx.fillStyle='#c7a77e';
-if(!data.length){
-ctx.fillText('血圧記録がありません',20,70);
-return;
-}
-const max=Math.max(160,...data.map(r=>r.sys))+20;
-const min=Math.min(40,...data.map(r=>r.dia))-10;
-const y=n=>h-50-(n-min)/(max-min)*(h-100);
-const x=i=>70+i*(w-100)/Math.max(1,data.length-1);
-
-for(let i=0;i<=4;i++){
-const n=min+(max-min)*i/4;
-ctx.strokeStyle='#65404a';
-ctx.beginPath();
-ctx.moveTo(70,y(n));
-ctx.lineTo(w-20,y(n));
-ctx.stroke();
-ctx.fillText(Math.round(n),5,y(n)+7);
-}
-
-[['sys','#e35d76'],['dia','#c7a77e']].forEach(([key,color])=>{
-ctx.strokeStyle=color;
-ctx.fillStyle=color;
-ctx.lineWidth=4;
-ctx.beginPath();
-data.forEach((r,i)=>{
-if(i===0)ctx.moveTo(x(i),y(r[key]));
-else ctx.lineTo(x(i),y(r[key]));
-});
-ctx.stroke();
-data.forEach((r,i)=>{
-ctx.beginPath();
-ctx.arc(x(i),y(r[key]),5,0,Math.PI*2);
-ctx.fill();
-});
-});
-ctx.fillStyle='#e35d76';
-ctx.fillText('最高血圧',70,25);
-ctx.fillStyle='#c7a77e';
-ctx.fillText('最低血圧',210,25);
+'期間内まとめ（'+days[0]+' 〜 '+days[days.length-1]+'）\n'+
+'血圧測定：'+bloodCount+'回　食事記録：'+recent.filter(r=>r.type==='食事').length+'件　'+
+'体調記録：'+recent.filter(r=>r.type==='体調').length+'件　睡眠記録：'+recent.filter(r=>r.type==='睡眠').length+'件　'+
+'服薬記録：'+recent.filter(r=>r.type==='服薬').length+'件';
 }
 
 function download(name,content,type){
