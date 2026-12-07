@@ -1,0 +1,743 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d11">
+<title>健康管理ノート</title>
+<style>
+:root{
+  color-scheme:dark;
+  --red:#a52b46;
+  --gold:#c7a77e;
+  --bg:#100d11;
+  --panel:#21171e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#f4e6da;
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  padding-bottom:40px;
+}
+header{
+  text-align:center;
+  padding:55px 15px 35px;
+  background:radial-gradient(circle at 50% 40%,#762036 0%,#35131f 27%,#100d11 65%);
+  border-bottom:1px solid var(--gold);
+}
+header h1{
+  font-size:30px;
+  letter-spacing:5px;
+  font-weight:normal;
+}
+header p{
+  color:var(--gold);
+  letter-spacing:3px;
+  font-size:12px;
+}
+main{
+  max-width:700px;
+  margin:auto;
+  padding:15px;
+}
+section{
+  background:var(--panel);
+  border:1px solid #65404a;
+  padding:18px;
+  margin:18px 0;
+}
+h2{
+  color:var(--gold);
+  font-weight:normal;
+  font-size:20px;
+  border-bottom:1px solid #65404a;
+  padding-bottom:10px;
+}
+label{
+  display:block;
+  font-size:14px;
+  margin:12px 0 5px;
+}
+input,textarea,select,button{
+  font:inherit;
+  font-size:16px;
+  width:100%;
+  padding:12px;
+  border:1px solid #79515b;
+  border-radius:3px;
+  margin:5px 0;
+}
+input,textarea,select{
+  background:#120e14;
+  color:#f4e6da;
+}
+button{
+  background:#801e35;
+  color:white;
+  cursor:pointer;
+}
+button.secondary{
+  background:#392638;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat{
+  padding:15px 8px;
+  border:1px solid #65404a;
+  text-align:center;
+  background:#1c141b;
+}
+.stat strong{
+  display:block;
+  font-size:25px;
+  color:var(--gold);
+  margin-top:8px;
+}
+small,.muted{
+  color:#c0a8b0;
+  font-size:12px;
+  line-height:1.8;
+}
+progress{
+  width:100%;
+  accent-color:var(--red);
+}
+.record{
+  border-bottom:1px solid #65404a;
+  padding:12px 0;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+nav{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:12px;
+}
+nav a{
+  color:var(--gold);
+  border:1px solid #65404a;
+  padding:8px;
+  text-decoration:none;
+  font-size:13px;
+}
+canvas{
+  width:100%;
+  height:210px;
+}
+#notice{
+  position:fixed;
+  bottom:10px;
+  left:10px;
+  right:10px;
+  z-index:10;
+  background:#392638;
+  border:1px solid var(--gold);
+  padding:18px;
+  white-space:pre-wrap;
+}
+[hidden]{display:none!important}
+footer{
+  text-align:center;
+  color:var(--gold);
+  font-size:12px;
+  padding:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <p>HEALTH MANAGEMENT NOTE</p>
+  <h1>健康管理ノート</h1>
+  <p>― 日々の身体を大切に ―</p>
+</header>
+
+<nav>
+<a href="#blood">血圧</a>
+<a href="#water">水分</a>
+<a href="#exercise">運動</a>
+<a href="#meal">食事</a>
+<a href="#condition">体調</a>
+<a href="#analysis">分析</a>
+<a href="#history">履歴</a>
+</nav>
+
+<main>
+
+<section>
+<h2>本日の健康状態</h2>
+<div id="today"></div>
+<div class="grid">
+<div class="stat">
+血圧
+<strong id="bpView">-- / --</strong>
+<small>mmHg</small>
+</div>
+<div class="stat">
+水分摂取量
+<strong id="waterView">0</strong>
+<small>ml</small>
+</div>
+<div class="stat">
+脈拍
+<strong id="pulseView">--</strong>
+<small>bpm</small>
+</div>
+<div class="stat">
+体重
+<strong id="weightView">--</strong>
+<small>kg</small>
+</div>
+</div>
+</section>
+
+<section id="blood">
+<h2>血圧・脈拍記録</h2>
+<form id="bpForm">
+<label>最高血圧（mmHg）</label>
+<input id="sys" type="number" min="1" required>
+<label>最低血圧（mmHg）</label>
+<input id="dia" type="number" min="1" required>
+<label>脈拍（bpm・任意）</label>
+<input id="pulse" type="number" min="1">
+<button>血圧を記録</button>
+</form>
+<p class="muted" id="bpAdvice"></p>
+</section>
+
+<section id="water">
+<h2>水分補給</h2>
+<label>一日の目標量（ml・任意）</label>
+<input id="goal" type="number" min="0" value="0">
+<button class="secondary" onclick="saveGoal()">目標を保存</button>
+<progress id="waterProgress" value="0" max="1"></progress>
+<p id="waterStatus"></p>
+<div class="grid">
+<button onclick="drink(100)">＋100ml</button>
+<button onclick="drink(200)">＋200ml</button>
+<button onclick="drink(300)">＋300ml</button>
+<button onclick="drink(500)">＋500ml</button>
+</div>
+<label>任意の摂取量（ml）</label>
+<input id="customWater" type="number" min="1">
+<button onclick="drink(Number(val('customWater')))">
+摂取量を記録
+</button>
+<label>補給アラーム間隔（分）</label>
+<input id="waterInterval" type="number" min="1" value="60">
+<button onclick="startWater()">アラーム開始</button>
+<button class="secondary" onclick="stopWater()">停止</button>
+<p id="waterTimer">停止中</p>
+<small>水分制限を指示されている場合は医師の指示を優先してください。</small>
+</section>
+
+<section id="exercise">
+<h2>座りすぎ防止</h2>
+<label>運動を促す間隔（分）</label>
+<input id="moveInterval" type="number" min="1" value="30">
+<button onclick="startMove()">座位タイマー開始</button>
+<button class="secondary" onclick="finishMove()">運動完了・再開</button>
+<button class="secondary" onclick="stopMove()">停止</button>
+<p id="moveTimer">停止中</p>
+<h3>おすすめの軽い運動</h3>
+<p>・足首をゆっくり回す</p>
+<p>・つま先とかかとを交互に上げる</p>
+<p>・無理のない範囲で立ち上がる</p>
+<p>・少し歩いて身体をほぐす</p>
+<small>痛みやめまいがある場合は無理をしないでください。</small>
+</section>
+
+<section id="meal">
+<h2>食事・栄養記録</h2>
+<form id="mealForm">
+<label>食事の種類</label>
+<select id="mealType">
+<option>朝食</option>
+<option>昼食</option>
+<option>夕食</option>
+<option>間食</option>
+</select>
+<label>食べたもの</label>
+<textarea id="food" required placeholder="ご飯、味噌汁、焼き魚など"></textarea>
+<label>カロリー（kcal・任意）</label>
+<input id="cal" type="number" min="0">
+<label>食塩相当量（g・任意）</label>
+<input id="salt" type="number" min="0" step="0.1">
+<label>たんぱく質（g・任意）</label>
+<input id="protein" type="number" min="0" step="0.1">
+<label>食後の体調</label>
+<textarea id="afterMeal"></textarea>
+<button>食事を記録</button>
+</form>
+</section>
+
+<section id="condition">
+<h2>体調記録</h2>
+<form id="conditionForm">
+<label>今日の体調</label>
+<select id="mood">
+<option>とても良い</option>
+<option>良い</option>
+<option>普通</option>
+<option>少し悪い</option>
+<option>悪い</option>
+</select>
+<label>症状・気になること</label>
+<textarea id="symptom" placeholder="頭痛、めまい、疲労など"></textarea>
+<label>体温（℃・任意）</label>
+<input id="temp" type="number" step="0.1">
+<label>体重（kg・任意）</label>
+<input id="weight" type="number" min="1" step="0.1">
+<button>体調を記録</button>
+</form>
+</section>
+
+<section>
+<h2>睡眠記録</h2>
+<form id="sleepForm">
+<label>睡眠時間</label>
+<input id="sleepHours" type="number" min="0" max="24" step="0.1" required>
+<label>睡眠の質</label>
+<select id="sleepQuality">
+<option>良い</option>
+<option>普通</option>
+<option>悪い</option>
+</select>
+<button>睡眠を記録</button>
+</form>
+</section>
+
+<section>
+<h2>服薬記録</h2>
+<form id="medicineForm">
+<label>薬の名前</label>
+<input id="medicine" required>
+<label>服用量・備考</label>
+<input id="dose">
+<button>服薬を記録</button>
+</form>
+</section>
+
+<section id="analysis">
+<h2>健康データ分析</h2>
+<select id="period" onchange="render()">
+<option value="7">過去7日間</option>
+<option value="30">過去30日間</option>
+</select>
+<canvas id="chart"></canvas>
+<p id="summary"></p>
+<small>グラフは血圧の推移を示します。食事や体調との因果関係や病気の診断を行うものではありません。</small>
+</section>
+
+<section id="history">
+<h2>健康記録履歴</h2>
+<label>日付で絞り込む</label>
+<input type="date" id="filterDate" onchange="render()">
+<button class="secondary" onclick="document.getElementById('filterDate').value='';render()">
+全期間を表示
+</button>
+<div id="records"></div>
+</section>
+
+<section>
+<h2>データ管理</h2>
+<button onclick="exportCSV()">CSVを保存</button>
+<button onclick="backup()">バックアップを保存</button>
+<label>バックアップの復元</label>
+<input type="file" accept=".json" onchange="restore(this)">
+<button class="secondary" onclick="clearData()">全記録を削除</button>
+<p class="muted">記録は端末のブラウザ内に保存されます。閲覧データを削除すると記録も失われることがあります。定期的にバックアップしてください。</p>
+</section>
+
+</main>
+
+<div id="notice" hidden>
+<div id="noticeText"></div>
+<button onclick="document.getElementById('notice').hidden=true">閉じる</button>
+</div>
+
+<footer>健康管理ノート<br>HEALTH MANAGEMENT NOTE</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value;
+let records=[];
+try{
+records=JSON.parse(localStorage.getItem('healthRecords')||'[]');
+if(!Array.isArray(records))records=[];
+}catch(e){records=[]}
+
+function day(t){
+const d=new Date(t);
+return d.getFullYear()+'-'+
+String(d.getMonth()+1).padStart(2,'0')+'-'+
+String(d.getDate()).padStart(2,'0');
+}
+
+function save(){
+try{
+localStorage.setItem('healthRecords',JSON.stringify(records));
+}catch(e){
+alert('端末への保存に失敗しました。バックアップしてください。');
+}
+render();
+}
+
+function add(type,data){
+records.push({
+id:Date.now()+'-'+Math.random(),
+type,
+time:new Date().toISOString(),
+...data
+});
+save();
+}
+
+function bind(id,fn){
+$(id).addEventListener('submit',e=>{
+e.preventDefault();
+if(fn()!==false)e.target.reset();
+});
+}
+
+bind('bpForm',()=>{
+const sys=Number(val('sys'));
+const dia=Number(val('dia'));
+if(sys<=dia){
+alert('血圧の入力値を確認してください。');
+return false;
+}
+add('血圧',{sys,dia,pulse:val('pulse')});
+$('bpAdvice').textContent=
+sys>=180||dia>=120
+?'非常に高い測定値です。安静にして再測定し、速やかに医療機関へ相談してください。胸痛、息苦しさ、麻痺などがあれば119番へ。'
+:'測定値を保存しました。継続的な変化を確認しましょう。';
+});
+
+bind('mealForm',()=>add('食事',{
+meal:val('mealType'),
+food:val('food'),
+cal:val('cal'),
+salt:val('salt'),
+protein:val('protein'),
+after:val('afterMeal')
+}));
+
+bind('conditionForm',()=>add('体調',{
+mood:val('mood'),
+symptom:val('symptom'),
+temp:val('temp'),
+weight:val('weight')
+}));
+
+bind('sleepForm',()=>add('睡眠',{
+hours:val('sleepHours'),
+quality:val('sleepQuality')
+}));
+
+bind('medicineForm',()=>add('服薬',{
+medicine:val('medicine'),
+dose:val('dose')
+}));
+
+$('goal').value=localStorage.getItem('waterGoal')||0;
+
+function saveGoal(){
+const n=Number(val('goal'));
+if(!Number.isFinite(n)||n<0)return;
+localStorage.setItem('waterGoal',n);
+render();
+}
+
+function drink(n){
+if(!Number.isFinite(n)||n<=0){
+alert('正しい摂取量を入力してください。');
+return;
+}
+add('水分',{ml:n});
+$('customWater').value='';
+}
+
+let waterEnd=0,moveEnd=0;
+let waterMinutes=60,moveMinutes=30;
+
+function startWater(){
+waterMinutes=Number(val('waterInterval'));
+if(waterMinutes<1)return;
+waterEnd=Date.now()+waterMinutes*60000;
+unlockAudio();
+tick();
+}
+
+function stopWater(){
+waterEnd=0;
+tick();
+}
+
+function startMove(){
+moveMinutes=Number(val('moveInterval'));
+if(moveMinutes<1)return;
+moveEnd=Date.now()+moveMinutes*60000;
+unlockAudio();
+tick();
+}
+
+function finishMove(){
+add('運動',{detail:'軽い運動を実施'});
+startMove();
+}
+
+function stopMove(){
+moveEnd=0;
+tick();
+}
+
+let audio;
+function unlockAudio(){
+try{
+audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+audio.resume();
+}catch(e){}
+}
+
+function notify(message){
+$('noticeText').textContent=
+$('notice').hidden?message:
+$('noticeText').textContent+'\n'+message;
+$('notice').hidden=false;
+try{
+if(audio){
+const osc=audio.createOscillator();
+const gain=audio.createGain();
+osc.connect(gain);
+gain.connect(audio.destination);
+osc.frequency.value=660;
+gain.gain.value=0.07;
+osc.start();
+osc.stop(audio.currentTime+0.5);
+}
+}catch(e){}
+}
+
+function countdown(end){
+if(!end)return '停止中';
+const sec=Math.max(0,Math.ceil((end-Date.now())/1000));
+return '残り '+Math.floor(sec/60)+'分 '+sec%60+'秒';
+}
+
+function tick(){
+const now=Date.now();
+if(waterEnd&&now>=waterEnd){
+notify('水分補給の時間です。必要に応じて水分を摂りましょう。');
+waterEnd=now+waterMinutes*60000;
+}
+if(moveEnd&&now>=moveEnd){
+notify('身体を動かす時間です。足首を回すなど、軽い運動をしましょう。');
+moveEnd=now+moveMinutes*60000;
+}
+$('waterTimer').textContent=countdown(waterEnd);
+$('moveTimer').textContent=countdown(moveEnd);
+}
+
+setInterval(tick,1000);
+
+const names={
+sys:'最高血圧',dia:'最低血圧',pulse:'脈拍',
+ml:'水分量',meal:'食事区分',food:'食事内容',
+cal:'カロリー',salt:'塩分',protein:'たんぱく質',
+after:'食後の体調',mood:'体調',symptom:'症状',
+temp:'体温',weight:'体重',hours:'睡眠時間',
+quality:'睡眠の質',medicine:'薬',dose:'服用量',
+detail:'内容'
+};
+
+function details(r){
+return Object.keys(names)
+.filter(k=>r[k]!==undefined&&r[k]!=='')
+.map(k=>names[k]+'：'+r[k]).join('\n');
+}
+
+function render(){
+const today=records.filter(r=>day(r.time)===day(Date.now()));
+$('today').textContent=new Date().toLocaleDateString('ja-JP',{
+year:'numeric',month:'long',day:'numeric',weekday:'long'
+});
+const bp=today.filter(r=>r.type==='血圧').at(-1);
+$('bpView').textContent=bp?bp.sys+' / '+bp.dia:'-- / --';
+$('pulseView').textContent=bp?.pulse||'--';
+$('weightView').textContent=today.filter(r=>r.weight).at(-1)?.weight||'--';
+
+const water=today.filter(r=>r.type==='水分')
+.reduce((a,r)=>a+Number(r.ml),0);
+const goal=Number(localStorage.getItem('waterGoal')||0);
+$('waterView').textContent=water;
+$('waterProgress').max=goal||1;
+$('waterProgress').value=goal?water:0;
+$('waterStatus').textContent=water+' ml'+
+(goal?' / '+goal+' ml':'（目標未設定）');
+
+const list=$('records');
+list.replaceChildren();
+const filtered=records.filter(r=>!val('filterDate')||day(r.time)===val('filterDate'));
+filtered.slice().reverse().forEach(r=>{
+const div=document.createElement('div');
+div.className='record';
+const title=document.createElement('strong');
+title.textContent=r.type+'　'+new Date(r.time).toLocaleString('ja-JP');
+div.append(title);
+const p=document.createElement('p');
+p.textContent=details(r);
+div.append(p);
+const b=document.createElement('button');
+b.className='secondary';
+b.textContent='この記録を削除';
+b.onclick=()=>{
+if(confirm('この記録を削除しますか？')){
+records=records.filter(x=>x.id!==r.id);
+save();
+}
+};
+div.append(b);
+list.append(div);
+});
+if(!filtered.length)list.textContent='記録はありません。';
+
+const cutoff=new Date();
+cutoff.setDate(cutoff.getDate()-Number(val('period'))+1);
+cutoff.setHours(0,0,0,0);
+const recent=records.filter(r=>new Date(r.time)>=cutoff);
+const blood=recent.filter(r=>r.type==='血圧')
+.sort((a,b)=>new Date(a.time)-new Date(b.time));
+const avg=k=>blood.length?
+Math.round(blood.reduce((a,r)=>a+Number(r[k]),0)/blood.length):'--';
+
+$('summary').textContent=
+'平均血圧：'+avg('sys')+' / '+avg('dia')+' mmHg\n'+
+'血圧測定回数：'+blood.length+'回\n'+
+'食事記録：'+recent.filter(r=>r.type==='食事').length+'件\n'+
+'体調記録：'+recent.filter(r=>r.type==='体調').length+'件';
+$('summary').style.whiteSpace='pre-line';
+draw(blood);
+}
+
+function draw(data){
+const c=$('chart');
+c.width=Math.max(280,c.clientWidth)*2;
+c.height=420;
+const ctx=c.getContext('2d');
+const w=c.width,h=c.height;
+ctx.font='22px serif';
+ctx.fillStyle='#c7a77e';
+if(!data.length){
+ctx.fillText('血圧記録がありません',20,70);
+return;
+}
+const max=Math.max(160,...data.map(r=>r.sys))+20;
+const min=Math.min(40,...data.map(r=>r.dia))-10;
+const y=n=>h-50-(n-min)/(max-min)*(h-100);
+const x=i=>70+i*(w-100)/Math.max(1,data.length-1);
+
+for(let i=0;i<=4;i++){
+const n=min+(max-min)*i/4;
+ctx.strokeStyle='#65404a';
+ctx.beginPath();
+ctx.moveTo(70,y(n));
+ctx.lineTo(w-20,y(n));
+ctx.stroke();
+ctx.fillText(Math.round(n),5,y(n)+7);
+}
+
+[['sys','#e35d76'],['dia','#c7a77e']].forEach(([key,color])=>{
+ctx.strokeStyle=color;
+ctx.fillStyle=color;
+ctx.lineWidth=4;
+ctx.beginPath();
+data.forEach((r,i)=>{
+if(i===0)ctx.moveTo(x(i),y(r[key]));
+else ctx.lineTo(x(i),y(r[key]));
+});
+ctx.stroke();
+data.forEach((r,i)=>{
+ctx.beginPath();
+ctx.arc(x(i),y(r[key]),5,0,Math.PI*2);
+ctx.fill();
+});
+});
+ctx.fillStyle='#e35d76';
+ctx.fillText('最高血圧',70,25);
+ctx.fillStyle='#c7a77e';
+ctx.fillText('最低血圧',210,25);
+}
+
+function download(name,content,type){
+const url=URL.createObjectURL(new Blob([content],{type}));
+const a=document.createElement('a');
+a.href=url;
+a.download=name;
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function exportCSV(){
+const quote=v=>{
+let s=String(v??'');
+if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+return '"'+s.replace(/"/g,'""')+'"';
+};
+const rows=[['日時','種類',...Object.values(names)]];
+records.forEach(r=>rows.push([
+new Date(r.time).toLocaleString('ja-JP'),
+r.type,...Object.keys(names).map(k=>r[k]??'')
+]));
+download('health-records.csv',
+'\uFEFF'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),
+'text/csv;charset=utf-8');
+}
+
+function backup(){
+download('health-backup.json',JSON.stringify({
+records,goal:localStorage.getItem('waterGoal')
+},null,2),'application/json');
+}
+
+async function restore(input){
+try{
+const data=JSON.parse(await input.files[0].text());
+if(!Array.isArray(data.records)||
+!data.records.every(r=>r&&typeof r.id==='string'&&
+typeof r.type==='string'&&Number.isFinite(Date.parse(r.time)))){
+throw new Error();
+}
+if(confirm('現在の記録をバックアップの内容で置き換えますか？')){
+records=data.records;
+localStorage.setItem('waterGoal',Math.max(0,Number(data.goal)||0));
+$('goal').value=localStorage.getItem('waterGoal');
+save();
+}
+}catch(e){alert('バックアップを読み込めませんでした。')}
+input.value='';
+}
+
+function clearData(){
+if(confirm('すべての健康記録を削除しますか？')){
+records=[];
+save();
+}
+}
+
+render();
+window.addEventListener('resize',render);
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden){tick();render();}
+});
+</script>
+</body>
+</html>
